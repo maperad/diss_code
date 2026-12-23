@@ -1,0 +1,69 @@
+verbose: Set in experiment script
+cuda_device: Set in experiment script
+experiment_name: Set in the experiment script
+dataset: Set in the experiment script
+seed: Set in the experiment script
+projection_dim: 64
+viz_embedding: False
+cluster_embedding: False
+loss: Set in the experiment script
+eval_interval: 100
+
+model:
+  type: Set in the experiment script  # GNN, CNN, GNNTemporal
+  CNN:
+    domain_adap: Set in the experiment script  # True, False
+    split_type: Set in the experiment script  # phase, one
+  GNN:
+    graph:
+      graph_type: hetero  # hetero (obsolete, always hetero)
+      split_type: Set in the experiment script  # phase, one, uniform (does not work for cwru)
+      edge_attr: True  # True, False
+    cnn_pre: Set in the experiment script  # True, False
+    domain_adap: Set in the experiment script # True, False
+  GNNTemporal:
+    domain_adap: Set in the experiment script  # True, False
+  CNN_LTN_Paper:
+    domain_adap: False
+    split_type: one
+  MLP_LTN_Paper:
+    domain_adap: False
+    split_type: one
+
+data:
+  train_size: Set in the experiment script
+  batch_size: Set in experiment script
+  force_reload: False
+  CWRU:
+    setting: rpm  # null, rpm
+    path_to_dataset:
+      FE: path/to/dataset/CWRU_FE  # TODO Set to your path
+      DE: path/to/dataset/CWRU_DE  # TODO Set to your path
+    train_settings: Set in the experiment script
+    kg_path: Set in the experiment script
+    add_scores_as_features: Set in the experiment script
+    load:
+      sample_rate: 12
+      segment_length: 512  # 512, 1200
+      target_class: PositionSize
+      fault_pos: [DE]  # ['DE', 'FE'], ['FE']  # only one fault position supported
+      sensor_pos: [DE]  # ['DE', 'FE'], ['FE']
+      ood_faults: Set in the experiment script
+  PHM22Rockdrill:
+    setting: setting  # setting, null
+    path_to_dataset: path/to/dataset/PHM22Rockdrill  # TODO Set to your path
+    train_settings: Set in the experiment script
+    kg_path: Set in the experiment script
+    load:
+      max_train_length: 900
+      ood_faults: Set in the experiment script
+  PHMAP23Spacecraftpropulsion:
+    setting: setting
+    path_to_dataset: path/to/dataset/PHMAP23Spacecraftpropulsion  # TODO Set to your path
+    train_settings: Set in the experiment script
+    kg_path: Set in the experiment script
+    load:
+      split: True  # True, False
+      label_solenoid_sev: False  # True, False
+      include_unknown: False  # True, False
+      ood_faults: Set in the experiment script

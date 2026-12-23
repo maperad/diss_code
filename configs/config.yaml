@@ -1,0 +1,143 @@
+verbose: True
+cuda_device: 0  # 0, 1
+experiment_name: test
+# experiment_name: baseline
+dataset: CWRU  # CWRU, PHM22Rockdrill, PHMAP23Spacecraftpropulsion, MFPT
+seed: 1
+projection_dim: 64  # 64, 32, 16, 8
+viz_embedding: False  # True, False
+cluster_embedding: False  # True, False
+cluster_algos: [kmeans]  # kmeans, optics
+eval_interval: 1
+loss:
+  clf:
+    epochs: 1
+    losses:
+      Clf-CE:
+        params:
+        weight_schedule:
+          # name: 'quarter_up'
+          # params:
+          name: const_weight
+          params:
+            const: 1
+      # Score-Axiom:  # Only works for bearing datasets
+      #   params:
+      #     thr_fault: 0.49
+      #     thr_healthy: 0.1
+      #   weight_schedule:
+      #     # name: 'quarter_down'
+      #     # params:
+      #     # name: 'first_half'
+      #     # params:
+      #     # name: 'exp_decay'
+      #     # params:
+      #     #   decay_rate: 0.1
+      #     name: 'const_weight'
+      #     params:
+      #       const: 1
+      # Clf-Axiom:  # Only works for bearing dataset
+      #   params:
+      #   weight_schedule:
+      #     # name: 'quarter_up'
+      #     # params:
+      #     # name: 'second_half'
+      #     # params:
+      #     # name: 'exp_decay'
+      #     # params:
+      #     #   decay_rate: 0.1
+      #     name: 'const_weight'
+      #     params:
+      #       const: 1
+  embedding:
+    epochs: 1
+    losses:
+      Emb-KG:
+        use_emb: False  # True -> use emb for clf, False -> use proj for clf
+        excl_ood: True  # True, False
+        params:
+          distance: cosine  # cosine, euclidean
+          name: kg_self_dist  # kg, kg_self_dist, kg_supcon, kg_mse, kg_bce, supcon
+        weight_schedule:
+          name: 'const_weight'
+          params:
+            const: 1
+      Score-Axiom:  # Only works for bearing datasets
+        params:
+          thr_fault: 0.49
+          thr_healthy: 0.1
+        weight_schedule:
+          # name: 'exp_decay'
+          # params:
+          #   decay_rate: 0.03
+          name: 'const_weight'
+          params:
+            const: 1
+
+model:
+  type: GNN  # GNN, CNN, CNN_LTN_Paper, MLP_LTN_Paper
+  CNN:
+    domain_adap: False  # True, False
+    split_type: one  # phase, one
+  GNN:
+    graph:
+      graph_type: hetero  # hetero, homo
+      split_type: phase  # phase, one, uniform (does not work for cwru)
+      edge_attr: True  # True, False
+    cnn_pre: True  # True, False
+    domain_adap: False # True, False
+  MLP_LTN_Paper:
+    domain_adap: False
+    split_type: one
+  CNN_LTN_Paper:
+    domain_adap: False
+    split_type: one
+
+data:
+  train_size: 0.8
+  batch_size: 32  # 16, 64, 128
+  force_reload: True  # True, False
+  CWRU:
+    setting: rpm  # null, rpm
+    path_to_dataset:
+      FE: path/to/dataset/CWRU_FE  # TODO Set to your path
+      DE: path/to/dataset/CWRU_DE  # TODO Set to your path
+    train_settings: ['0', '1', '2', '3']  # ['0', '1', '2', '3'], null
+    kg_path: loss/loss_kg/kgs/cwru_fault_hierarchy.ttl  # If this changes -> force reload!
+    add_scores_as_features: False  # True, False
+    load:
+      sample_rate: 12
+      segment_length: 512
+      target_class: PositionSize  # PositionSize, Position
+      fault_pos: ['DE']  # ['DE', 'FE'], ['FE']  # only one fault position supported
+      sensor_pos: ['DE']  # ['DE', 'FE'], ['FE']
+      ood_faults: ['007B', '014B', '021B']  # ['021B', '007OR', '007IR', '014IR', 'Normal', '014OR', '021IR', '014B', '021OR', '007B']
+      # ood_faults: []
+  MFPT:
+    setting: rpm
+    path_to_dataset: path/to/dataset/MFPT  # TODO Set to your path
+    train_settings: [1500]
+    kg_path: null
+    add_scores_as_features: True  # True, False
+    load:
+      segment_length: 4800
+      ood_faults: []
+  PHM22Rockdrill:
+    setting: setting  # setting, null
+    path_to_dataset: path/to/dataset/PHM22Rockdrill  # TODO Set to your path
+    train_settings: [0]  # [0, 1, 2, 3, 4, 5, 6, 7]
+    kg_path: loss/loss_kg/kgs/phm22_rockdrill_fault_hierarchy.ttl
+    load:
+      max_train_length: 900
+      ood_faults: ['T']  # ['Normal', 'T', 'A', 'B', 'R', 'S', 'D', 'Q', 'V', 'O', 'C'])
+      # ood_faults: []
+  PHMAP23Spacecraftpropulsion:
+    setting: setting
+    path_to_dataset: path/to/dataset/PHMAP23Spacecraftpropulsion  # TODO Set to your path
+    train_settings: [1]  # [1, 2, 3, 4]
+    kg_path: loss/loss_kg/kgs/phmap23_spacecraftpropulsion_fault_hierarchy.ttl
+    load:
+      split: True  # True, False
+      label_solenoid_sev: False  # True, False
+      include_unknown: False  # True, False
+      ood_faults: []  # [] ['BV1', 'BP1'] ['BP1', 'BP2', 'BP3', 'BP4', 'BP5', 'BP6', 'BP7', 'BV1', 'Normal', 'SV1', 'SV2', 'SV3', 'SV4']

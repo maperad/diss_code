@@ -1,0 +1,14 @@
+LTNtorch
+matplotlib
+numpy
+openpyxl
+pandas
+pytorch-metric-learning
+PyYAML
+rdflib
+scikit-learn
+scipy
+torch
+torch-geometric
+torchsummary
+tqdm

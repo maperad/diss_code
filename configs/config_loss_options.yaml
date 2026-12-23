@@ -1,0 +1,64 @@
+Clf-CE:
+  params:
+  weight_schedule:
+    name: 'const_weight'
+    params:
+      const: 1
+Score-Axiom:
+  params:
+    thr_fault: 0.49
+    thr_healthy: 0.1
+  weight_schedule:
+    name: 'const_weight'
+    params:
+      const: 1
+Emb-KG:
+  use_emb: False  # True -> use emb for clf, False -> use proj for clf
+  excl_ood: True  # True, False
+  params:
+    distance: cosine  # cosine, euclidean
+    name: kg_self_dist  # kg, kg_self_dist, kg_supcon, kg_mse, kg_bce ,supcon
+  weight_schedule:
+    name: 'const_weight'
+    params:
+      const: 1
+Emb-SupCon:
+  use_emb: False  # True -> use emb for clf, False -> use proj for clf
+  excl_ood: True  # Not relevant because no KG is used
+  params:
+    distance: cosine  # cosine, euclidean
+    name: supcon  # kg, kg_self_dist, kg_supcon, kg_mse, kg_bce ,supcon
+
+Score-Axiom-UAD:
+  params:
+    thr_fault: 0.49
+    thr_healthy: 0.1
+  weight_schedule:
+    name: 'quarter_down'
+    params:
+Emb-KG-UAD:
+  use_emb: False  # True -> use emb for clf, False -> use proj for clf
+  excl_ood: True  # True, False
+  params:
+    distance: cosine  # cosine, euclidean
+    name: kg_self_dist  # kg, kg_self_dist, kg_supcon, kg_mse, kg_bce ,supcon
+  weight_schedule:
+    name: 'quarter_up'
+    params:
+
+Score-Axiom-FKTD:
+  params:
+    thr_fault: 0.49
+    thr_healthy: 0.1
+  weight_schedule:
+    name: 'first_half'
+    params:
+Emb-KG-FKTD:
+  use_emb: False  # True -> use emb for clf, False -> use proj for clf
+  excl_ood: True  # True, False
+  params:
+    distance: cosine  # cosine, euclidean
+    name: kg_self_dist  # kg, kg_self_dist, kg_supcon, kg_mse, kg_bce ,supcon
+  weight_schedule:
+    name: 'second_half'
+    params:
